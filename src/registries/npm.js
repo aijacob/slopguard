@@ -1,4 +1,4 @@
-import { request, unexpected } from '../http.js';
+import { malformed, request, unexpected } from '../http.js';
 import { npmRegistryPath } from '../names.js';
 
 export const REGISTRY = 'https://registry.npmjs.org';
@@ -31,7 +31,7 @@ export async function lookup(name, opts = {}) {
   if (!latestRes.ok) throw unexpected(latestRes, latestUrl);
   const latest = latestRes.json();
   if (!latest || typeof latest !== 'object' || !latest.version) {
-    throw unexpected({ status: 'malformed latest document' }, latestUrl);
+    throw malformed(latestUrl, 'latest document');
   }
 
   let firstPublished = null;
@@ -66,7 +66,8 @@ export async function lookup(name, opts = {}) {
 export async function weeklyDownloads(name, opts = {}) {
   const url = `${DOWNLOADS}/${name}`;
   const res = await request(url, opts);
-  if (res.notFound) return 0;
+  // 404 here can also mean "too new to be counted yet", so it is unknown, not 0.
+  if (res.notFound) return null;
   if (!res.ok) throw unexpected(res, url);
   const body = res.json();
   return typeof body.downloads === 'number' ? body.downloads : null;

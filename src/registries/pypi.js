@@ -1,4 +1,4 @@
-import { request, unexpected } from '../http.js';
+import { malformed, request, unexpected } from '../http.js';
 import { normalizePypi } from '../names.js';
 
 export const API = 'https://pypi.org/pypi';
@@ -10,7 +10,7 @@ export async function lookup(name, opts = {}) {
   if (res.notFound) return { ecosystem: 'pypi', name: norm, exists: false };
   if (!res.ok) throw unexpected(res, url);
   const body = res.json();
-  if (!body || !body.info) throw unexpected({ status: 'malformed project document' }, url);
+  if (!body || !body.info) throw malformed(url, 'project document');
 
   let earliest = null;
   let files = 0;

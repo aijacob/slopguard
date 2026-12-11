@@ -1,4 +1,4 @@
-import { request, unexpected } from '../http.js';
+import { malformed, request, unexpected } from '../http.js';
 
 export const API = 'https://rubygems.org/api/v1';
 
@@ -14,7 +14,7 @@ export async function lookup(name, opts = {}) {
   if (gemRes.notFound) return { ecosystem: 'rubygems', name, exists: false };
   if (!gemRes.ok) throw unexpected(gemRes, gemUrl);
   const gem = gemRes.json();
-  if (!gem || !gem.name) throw unexpected({ status: 'malformed gem document' }, gemUrl);
+  if (!gem || !gem.name) throw malformed(gemUrl, 'gem document');
 
   let firstPublished = null;
   if (versionsRes && versionsRes.ok) {

@@ -113,8 +113,11 @@ export async function checkTargets(targets, ctx) {
   const warnings = [];
   const unique = new Map();
   for (const t of targets) {
+    // normalize() keeps case where the registry is case-sensitive (npm legacy
+    // names like JSONStream, Go module paths), so distinct packages never share
+    // a cache entry.
     const name = normalize(t.ecosystem, t.name);
-    const key = `${t.ecosystem}:${compareKey(t.ecosystem, name)}`;
+    const key = `${t.ecosystem}:${name}`;
     if (!unique.has(key)) unique.set(key, { ...t, name, key, occurrences: [t] });
     else unique.get(key).occurrences.push(t);
   }
@@ -146,11 +149,11 @@ export async function checkTargets(targets, ctx) {
       return result;
     }
 
-    let info = cache ? cache.get(ecosystem, key) : null;
+    let info = cache ? cache.get(ecosystem, name) : null;
     if (!info) {
       try {
         info = await registryLookup(ecosystem, name, { fetchImpl, timeoutMs });
-        if (cache) cache.set(ecosystem, key, info);
+        if (cache) cache.set(ecosystem, name, info);
       } catch (err) {
         const why = err instanceof NetworkError ? err.message : `internal error: ${err && err.message}`;
         warnings.push(`slopguard: could not verify ${ecosystem}:${name} (${why})`);

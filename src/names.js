@@ -14,15 +14,14 @@ export function normalizeNpm(name) {
   return String(name).trim();
 }
 
+// npm naming rules: at most 214 characters, no spaces, cannot start with
+// "." or "_", URL-safe characters only, optional "@scope/" prefix.
 export function isValidNpmName(name) {
-  if (!name || name.length > 214) return false;
-  if (name.startsWith('.') || name.startsWith('_')) return false;
-  if (/\s/.test(name)) return false;
+  if (!name || name.length > 214 || /\s/.test(name)) return false;
   const m = /^(?:@([^/@]+)\/)?([^/@]+)$/.exec(name);
   if (!m) return false;
-  const part = /^[a-zA-Z0-9][a-zA-Z0-9._~-]*$/;
-  if (m[1] && !/^[a-zA-Z0-9._~-]+$/.test(m[1])) return false;
-  return part.test(m[2]) || /^[a-zA-Z0-9._~-]+$/.test(m[2]);
+  const ok = (part) => /^[a-zA-Z0-9~-][a-zA-Z0-9._~-]*$/.test(part);
+  return (!m[1] || ok(m[1])) && ok(m[2]);
 }
 
 // "@scope/name" -> "@scope%2Fname" for registry document URLs.

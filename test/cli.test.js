@@ -48,6 +48,22 @@ test('check: exit 1 for deny findings, with --json output', () => {
   assert.equal(json.results.find((x) => x.name === 'ghost-pkg-zz9').reasons[0].code, 'not-found');
 });
 
+test('scan skips test fixture directories', () => {
+  const dir = tempDir();
+  mkdirSync(join(dir, 'test', 'fixtures'), { recursive: true });
+  writeFileSync(join(dir, 'test', 'fixtures', 'requirements.txt'), 'fastapi-turbo-zz9\n');
+  writeFileSync(join(dir, 'requirements.txt'), 'requests\n');
+  const json = JSON.parse(run(['scan', dir, '--json']).out);
+  assert.deepEqual(json.results.map((x) => x.name), ['requests']);
+});
+
+test('unverified packages are reported as skip, never ok', async () => {
+  const { textReport } = await import('../src/report.js');
+  const text = textReport({ results: [{ decision: 'allow', skipped: 'unverified (network), fail-open', target: { ecosystem: 'npm', name: 'x' }, reasons: [] }] }, { verbose: true });
+  assert.match(text, /^skip npm:x \(unverified/);
+  assert.match(text, /0 ok, 1 skipped/);
+});
+
 test('usage errors exit 2', () => {
   assert.equal(run(['check']).code, 2);
   assert.equal(run(['check', 'lodash']).code, 2);

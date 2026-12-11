@@ -153,6 +153,13 @@ const CASES = [
   ['/usr/local/bin/npm i lodash', ['npm:lodash']],
   ['npm.cmd install lodash', ['npm:lodash']],
   ['corepack pnpm add zod', ['npm:zod']],
+  ['npm i lodash>out.txt', ['npm:lodash']],
+  ['cat > README.md <<EOF\nRun npm install not-a-command\nEOF\nnpm i zod', ['npm:zod']],
+  ['cat <<-"END" > notes.txt\n\tpip install nothing-here\n\tEND', []],
+  ['bash <<EOF\nnpm i from-script\nEOF', ['npm:from-script']],
+  ['sudo bash -s <<\'X\'\npip install inside-heredoc\nX', ['pypi:inside-heredoc']],
+  ['(cd web && npm i vite) && npm i zod', ['npm:vite', 'npm:zod']],
+  ['echo "`npm i quoted-backtick`"', ['npm:quoted-backtick']],
   ['git commit -m "npm install foo"', []],
   ['echo pip install requests', []],
   ['grep -r "go get" .', []],
@@ -174,6 +181,11 @@ for (const [cmd, expected, extra = {}] of CASES) {
     if (extra.skipped !== undefined) assert.equal(r.skipped.length, extra.skipped, JSON.stringify(r.skipped));
   });
 }
+
+test('a cd inside a subshell does not leak out of it', () => {
+  const r = parseCommand('(cd web && npm i vite) && npm i zod');
+  assert.deepEqual(r.packages.map((p) => [p.name, p.cwd]), [['vite', 'web'], ['zod', '']]);
+});
 
 test('npm spec parsing', () => {
   assert.deepEqual(parseNpmSpec('@scope/pkg@^2'), { name: '@scope/pkg', version: '^2' });

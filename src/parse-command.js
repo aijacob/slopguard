@@ -235,7 +235,7 @@ function collect(out, ecosystem, manager, specs, parser, extra = {}) {
 }
 
 const NPM_INSTALL = new Set(['install', 'i', 'in', 'ins', 'inst', 'insta', 'instal', 'isnt', 'isnta', 'isntal', 'isntall', 'add', 'install-test', 'it', 'install-ci-test']);
-const NPM_GLOBAL_VALUED = ['--prefix', '-w', '--workspace', '--registry', '--loglevel', '--tag', '--userconfig', '--cache', '--omit', '--include', '--before', '--install-strategy', '-C', '--location', '--save-prefix'];
+const NPM_GLOBAL_VALUED = ['--prefix', '-w', '--workspace', '--registry', '--loglevel', '--tag', '--userconfig', '--cache', '--omit', '--include', '--before', '--install-strategy', '--location', '--save-prefix'];
 
 function handleNpm(args, out) {
   const { positionals, options, rest } = parseArgs(args, { valued: NPM_GLOBAL_VALUED, stopAfter: 1 });
@@ -460,7 +460,7 @@ function handleUvx(args, out, manager = 'uvx') {
 function handlePipx(args, out) {
   const { positionals, rest } = parseArgs(args, { stopAfter: 1 });
   const sub = positionals[0];
-  const valued = ['--python', '--pip-args', '--suffix', '--index-url', '-i', '--spec', '--global', '--preinstall', '--fetch-python'];
+  const valued = ['--python', '--pip-args', '--suffix', '--index-url', '-i', '--spec', '--preinstall', '--backend'];
   if (sub === 'install') {
     const parsed = parseArgs(rest, { valued });
     const specs = opt(parsed.options, '--spec').length ? opt(parsed.options, '--spec') : parsed.positionals;
@@ -568,8 +568,8 @@ function handleBundle(args, out) {
       return;
     }
     collect(out, 'rubygems', 'bundle add', parsed.positionals, parseGemSpec);
-  } else if (sub === 'install' || sub === undefined) {
-    if (sub === 'install') out.manifestChecks.push({ ecosystem: 'rubygems', manager: 'bundle install', cwd: out._cwd });
+  } else if (sub === 'install') {
+    out.manifestChecks.push({ ecosystem: 'rubygems', manager: 'bundle install', cwd: out._cwd });
   }
 }
 
@@ -617,7 +617,16 @@ export function parseCommand(command, { depth = 0 } = {}) {
     return out;
   }
   const { tokens, subshells } = tokenize(command);
+  const cwdStack = [];
   for (const words of splitCommands(tokens)) {
+    if (words.group === 'open') {
+      cwdStack.push(out._cwd);
+      continue;
+    }
+    if (words.group === 'close') {
+      if (cwdStack.length) out._cwd = cwdStack.pop();
+      continue;
+    }
     const w = stripWrappers(words);
     if (!w.length) continue;
     const prog = programName(w[0]);

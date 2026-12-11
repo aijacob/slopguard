@@ -1,4 +1,4 @@
-import { request, unexpected } from '../http.js';
+import { malformed, request, unexpected } from '../http.js';
 import { normalizeCrate } from '../names.js';
 
 export const API = 'https://crates.io/api/v1/crates';
@@ -12,7 +12,7 @@ export async function lookup(name, opts = {}) {
   if (!res.ok) throw unexpected(res, url);
   const body = res.json();
   const crate = body && body.crate;
-  if (!crate) throw unexpected({ status: 'malformed crate document' }, url);
+  if (!crate) throw malformed(url, 'crate document');
   const versions = Array.isArray(body.versions) ? body.versions : [];
   const allYanked = versions.length > 0 && versions.every((v) => v.yanked);
   const recent = typeof crate.recent_downloads === 'number' ? crate.recent_downloads : null;

@@ -11,6 +11,7 @@ export function tokenize(input) {
   let i = 0;
   const s = String(input);
   let word = null; // { value, quoted }
+  const heredocs = [];
 
   const pushWord = () => {
     if (word !== null) tokens.push({ type: 'word', value: word.value, quoted: word.quoted });
@@ -88,6 +89,12 @@ export function tokenize(input) {
           word.value += s.slice(before, i);
           continue;
         }
+        if (s[i] === '`') {
+          const before = i;
+          i = readSubstitution(i + 1, null, '`');
+          word.value += s.slice(before, i);
+          continue;
+        }
         word.value += s[i];
         i++;
       }
@@ -115,29 +122,61 @@ export function tokenize(input) {
       i++;
       continue;
     }
-    // Redirections: [n]>, >>, <, <<, &>, >&, 2>&1. The target word is dropped.
-    const redir = /^(\d*)(&>>|&>|>>|>&|<&|<<<|<<|>\||>|<)/.exec(s.slice(i));
-    if (redir && (word === null || /^\d+$/.test(word.value)) && !(redir[2] === '<' && s[i + 1] === '(')) {
+    // Redirections: [n]>, >>, <, &>, >&, 2>&1, here-strings and here-docs.
+    // As in a real shell, an unquoted > ends the current word (so
+    // `pip install requests>=2` installs "requests"); the target is dropped.
+    const redir = /^(&>>|&>|>>|>&|<&|<<<|<<-|<<|>\||>|<)/.exec(s.slice(i));
+    if (redir && !(redir[1] === '<' && s[i + 1] === '(')) {
       if (word && /^\d+$/.test(word.value)) word = null;
+      else pushWord();
       i += redir[0].length;
       while (s[i] === ' ' || s[i] === '\t') i++;
-      // skip the target word (may be &1, a path, a quoted string)
-      let depthQuote = null;
+      const targetStart = i;
+      let quote = null;
       while (i < s.length) {
         const ch = s[i];
-        if (depthQuote) {
-          if (ch === depthQuote) depthQuote = null;
+        if (quote) {
+          if (ch === quote) quote = null;
           i++;
           continue;
         }
         if (ch === "'" || ch === '"') {
-          depthQuote = ch;
+          quote = ch;
           i++;
           continue;
         }
-        if (' \t\n;&|()'.includes(ch) && !(ch === '&' && i > 0 && s[i - 1] === '>')) break;
+        if (' \t\n;|()<>'.includes(ch) || (ch === '&' && i > targetStart)) break;
         i++;
       }
+      if (redir[1] === '<<' || redir[1] === '<<-') {
+        heredocs.push({
+          delimiter: s.slice(targetStart, i).replace(/['"\\]/g, ''),
+          strip: redir[1] === '<<-',
+          toShell: feedsShell(tokens, word),
+        });
+      }
+      continue;
+    }
+    // A newline after a here-doc operator starts its body: skip it up to the
+    // delimiter line so text written to files is not read as commands.
+    if (c === '\n' && heredocs.length) {
+      pushWord();
+      tokens.push({ type: 'op', value: '\n' });
+      i++;
+      for (const doc of heredocs) {
+        const body = [];
+        for (;;) {
+          if (i >= s.length) break;
+          const nl = s.indexOf('\n', i);
+          const line = nl === -1 ? s.slice(i) : s.slice(i, nl);
+          i = nl === -1 ? s.length : nl + 1;
+          if ((doc.strip ? line.replace(/^\t+/, '') : line) === doc.delimiter) break;
+          body.push(line);
+        }
+        // `bash <<EOF ... EOF` runs its body, so that body is a script to check.
+        if (doc.toShell) subshells.push(body.join('\n'));
+      }
+      heredocs.length = 0;
       continue;
     }
     const op = OPERATORS.find((o) => s.startsWith(o, i));
@@ -154,7 +193,21 @@ export function tokenize(input) {
   return { tokens, subshells };
 }
 
-// Splits tokens into simple commands (arrays of word strings).
+const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell']);
+
+// True when the command that owns a here-doc is a shell interpreter.
+function feedsShell(tokens, word) {
+  const words = [];
+  for (let k = tokens.length - 1; k >= 0 && tokens[k].type === 'word'; k--) words.unshift(tokens[k].value);
+  if (word) words.push(word.value);
+  const prog = words.find((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w) && w !== 'sudo' && w !== 'env' && !w.startsWith('-'));
+  if (!prog) return false;
+  return SHELLS.has(prog.split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, ''));
+}
+
+// Splits tokens into simple commands (arrays of word strings). Parentheses
+// become { group: 'open' } / { group: 'close' } markers so callers can scope
+// a `cd` inside a subshell.
 export function splitCommands(tokens) {
   const commands = [];
   let cur = [];
@@ -162,6 +215,8 @@ export function splitCommands(tokens) {
     if (t.type === 'op') {
       if (cur.length) commands.push(cur);
       cur = [];
+      if (t.value === '(') commands.push({ group: 'open' });
+      if (t.value === ')') commands.push({ group: 'close' });
     } else {
       cur.push(t.value);
     }

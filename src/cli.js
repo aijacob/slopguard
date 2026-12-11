@@ -32,7 +32,12 @@ failClosed, disabledEcosystems, goPrivate). Docs: https://github.com/aijacob/slo
 
 class UsageError extends Error {}
 
-const SKIP_DIRS = new Set(['node_modules', '.git', 'vendor', 'target', '.venv', 'venv', 'env', '.tox', 'dist', 'build', '__pycache__', '.next', '.nuxt', '.cache', 'bower_components', '.pnpm-store', 'site-packages']);
+// Installed dependencies, build output and test fixtures are not the
+// project's own dependency declarations.
+const SKIP_DIRS = new Set([
+  'node_modules', '.git', 'vendor', 'target', '.venv', 'venv', 'env', '.tox', 'dist', 'build', '__pycache__',
+  '.next', '.nuxt', '.cache', 'bower_components', '.pnpm-store', 'site-packages', 'fixtures', '__fixtures__', 'testdata',
+]);
 
 function parseFlags(args, { valued = [] } = {}) {
   const flags = {};
@@ -162,7 +167,10 @@ export async function main(argv, io = defaultIO()) {
     }
     if (cmd === 'check') {
       const { flags, rest: names } = parseFlags(rest);
-      if (flags.help) return io.out(HELP), 0;
+      if (flags.help) {
+        io.out(HELP);
+        return 0;
+      }
       if (!names.length) throw new UsageError('check needs at least one <ecosystem>:<name>');
       const targets = names.map(parseCheckArg);
       return emit(await runChecks(targets, process.cwd()), { ...flags, verbose: true }, io);
@@ -186,7 +194,10 @@ export async function main(argv, io = defaultIO()) {
       if (!targets.length) targets = ['claude'];
       const dir = typeof flags.dir === 'string' ? flags.dir : process.cwd();
       const { results, invocation } = runInit(dir, targets);
-      for (const r of results) io.out(`${r.status.padEnd(9)} ${relative(process.cwd(), r.file) || r.file}`);
+      for (const r of results) {
+        const rel = relative(process.cwd(), r.file);
+        io.out(`${r.status.padEnd(9)} ${rel && !rel.startsWith('..') ? rel : r.file}`);
+      }
       if (invocation.kind === 'npx') io.err('note: slopguard is running from an npx cache, so the hook uses "npx -y". Install it (npm i -D @aijacob/slopguard) for faster hooks, then rerun init.');
       return 0;
     }

@@ -4,6 +4,12 @@ import { gitShow } from './git.js';
 import { parseCommand } from './parse-command.js';
 import { diffManifest, isLockfile, manifestKind, parseRequirements } from './parse-manifest.js';
 
+// Paths inside the working directory are shown relative to it.
+function displayPath(cwd, file) {
+  const rel = relative(cwd, file);
+  return rel && !rel.startsWith('..') && !isAbsolute(rel) ? rel.split('\\').join('/') : file;
+}
+
 function readText(file) {
   try {
     return readFileSync(file, 'utf8');
@@ -84,7 +90,7 @@ export function targetsFromCommand(command, cwd = process.cwd()) {
   for (const mc of parsed.manifestChecks) {
     targets.push(...manifestChangeTargets(resolve(cwd, mc.cwd || '.'), mc.ecosystem));
   }
-  return { targets, skipped };
+  return { targets: targets.map((t) => (t.file ? { ...t, file: displayPath(cwd, t.file) } : t)), skipped };
 }
 
 function applyEdit(text, oldString, newString, replaceAll) {
@@ -110,8 +116,10 @@ export function targetsFromFileTool(toolName, input, cwd = process.cwd()) {
   } else return { targets: [], skipped: [] };
   if (after === before) return { targets: [], skipped: [] };
   const diff = diffManifest(abs, before, after);
-  const file = relative(cwd, abs) || abs;
+  const file = displayPath(cwd, abs);
   const targets = diff.added.map((d) => ({ ...d, file, via: `${toolName} ${file}` }));
-  for (const inc of diff.includes) targets.push(...requirementTargets(resolve(dirname(abs), inc)));
+  for (const inc of diff.includes) {
+    for (const t of requirementTargets(resolve(dirname(abs), inc))) targets.push({ ...t, file: displayPath(cwd, t.file) });
+  }
   return { targets, skipped: [] };
 }

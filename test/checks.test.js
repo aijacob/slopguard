@@ -98,6 +98,17 @@ test('checkTargets: cache avoids a second network call', async () => {
   assert.equal(calls.length, n);
 });
 
+test('case-sensitive npm names never share a cache entry', async () => {
+  const cache = createCache({ root: tempDir() });
+  const routes = {
+    [`${NPM}/JSONStream/latest`]: { body: { name: 'JSONStream', version: '1.3.5' } },
+    'https://api.npmjs.org/downloads/point/last-week/JSONStream': { body: { downloads: 9e6 } },
+  };
+  const c = { config: cfg(), cache, fetchImpl: mockFetch(routes), now: NOW, env: {} };
+  assert.equal((await checkTargets([{ ecosystem: 'npm', name: 'JSONStream' }], c)).decision, 'allow');
+  assert.equal((await checkTargets([{ ecosystem: 'npm', name: 'jsonstream' }], c)).decision, 'deny');
+});
+
 test('network failure: fail-open allows with a warning', async () => {
   const out = await checkTargets([{ ecosystem: 'npm', name: 'lodash' }], ctx({ [`${NPM}/lodash/latest`]: 'timeout' }));
   assert.equal(out.decision, 'allow');

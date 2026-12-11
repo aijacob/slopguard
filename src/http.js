@@ -52,3 +52,8 @@ export async function request(url, { fetchImpl = globalThis.fetch, timeoutMs = T
 export function unexpected(res, url) {
   return new NetworkError(`unexpected status ${res.status}: ${url}`, { status: res.status });
 }
+
+// A 2xx response whose body is not the document we expected.
+export function malformed(url, what) {
+  return new NetworkError(`malformed ${what} from ${url}`);
+}

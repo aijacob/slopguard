@@ -74,7 +74,9 @@ export function initClaude(projectDir, inv, results) {
     settings.hooks = settings.hooks || {};
     const pre = Array.isArray(settings.hooks.PreToolUse) ? settings.hooks.PreToolUse : [];
     const entry = { matcher: MATCHER, hooks: [{ type: 'command', command: inv.hook, timeout: 30 }] };
-    const idx = pre.findIndex((m) => Array.isArray(m.hooks) && m.hooks.some((h) => /slopguard/.test(String(h.command || '')) || /pretooluse\.mjs/.test(String(h.command || ''))));
+    // Only ever replace our own entry, never another tool's hook.
+    const ours = (h) => String(h.command || '') === inv.hook || /slopguard/i.test(String(h.command || ''));
+    const idx = pre.findIndex((m) => Array.isArray(m.hooks) && m.hooks.some(ours));
     if (idx === -1) pre.push(entry);
     else pre[idx] = entry;
     settings.hooks.PreToolUse = pre;

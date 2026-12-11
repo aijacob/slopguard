@@ -24,19 +24,23 @@ function label(r) {
   return `${t.ecosystem}:${t.name}${where}`;
 }
 
+// Skipped packages (allowlisted, disabled, unreachable registry) are shown as
+// "skip", never as "ok", so an unverified package is not mistaken for a clean one.
 export function textReport(outcome, { verbose = false } = {}) {
   const out = [];
-  const icon = { allow: 'ok  ', ask: 'ASK ', deny: 'DENY' };
+  const status = (r) => (r.decision === 'allow' && r.skipped ? 'skip' : r.decision);
+  const icon = { allow: 'ok  ', skip: 'skip', ask: 'ASK ', deny: 'DENY' };
   for (const r of outcome.results) {
-    if (r.decision === 'allow' && !verbose) continue;
-    const extra = r.skipped ? ` [skipped: ${r.skipped}]` : '';
-    out.push(`${icon[r.decision]} ${label(r)}${extra}`);
+    const st = status(r);
+    if (st === 'allow' && !verbose) continue;
+    out.push(`${icon[st]} ${label(r)}${r.skipped ? ` (${r.skipped})` : ''}`);
     for (const reason of r.reasons) out.push(`       ${reason.message}`);
   }
-  const counts = { allow: 0, ask: 0, deny: 0 };
-  for (const r of outcome.results) counts[r.decision]++;
+  const counts = { allow: 0, skip: 0, ask: 0, deny: 0 };
+  for (const r of outcome.results) counts[status(r)]++;
+  const n = outcome.results.length;
   out.push(
-    `slopguard: ${outcome.results.length} package${outcome.results.length === 1 ? '' : 's'} checked: ${counts.deny} deny, ${counts.ask} ask, ${counts.allow} ok.`,
+    `slopguard: ${n} package${n === 1 ? '' : 's'} checked: ${counts.deny} deny, ${counts.ask} ask, ${counts.allow} ok${counts.skip ? `, ${counts.skip} skipped` : ''}.`,
   );
   return out.join('\n');
 }
