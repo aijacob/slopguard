@@ -1,0 +1,14 @@
+{
+  "name": "slopguard",
+  "displayName": "slopguard",
+  "version": "0.1.0",
+  "description": "Stops your agent from installing hallucinated or typosquatted packages. Checks npm, PyPI, crates.io, RubyGems and Go modules before any install, npx/uvx run or manifest edit.",
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://github.com/aijacob"
+  },
+  "homepage": "https://github.com/aijacob/slopguard",
+  "repository": "https://github.com/aijacob/slopguard",
+  "license": "MIT",
+  "keywords": ["security", "supply-chain", "slopsquatting", "typosquatting", "npm", "pypi", "dependencies"]
+}

@@ -1,0 +1,57 @@
+{
+  "name": "@aijacob/slopguard",
+  "version": "0.1.0",
+  "description": "AI agents hallucinate package names, and attackers register them. slopguard checks every package before your agent installs or runs it.",
+  "keywords": [
+    "slopsquatting",
+    "package-hallucination",
+    "typosquatting",
+    "supply-chain-security",
+    "claude-code",
+    "claude-code-plugin",
+    "agent-skills",
+    "pretooluse-hook",
+    "npm",
+    "pypi",
+    "crates",
+    "rubygems",
+    "go-modules",
+    "github-action"
+  ],
+  "homepage": "https://github.com/aijacob/slopguard#readme",
+  "bugs": "https://github.com/aijacob/slopguard/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/slopguard.git"
+  },
+  "license": "MIT",
+  "author": "Athul Iyju Jacob",
+  "type": "module",
+  "bin": {
+    "slopguard": "bin/slopguard.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "hooks/",
+    "skills/",
+    "adapters/",
+    "data/",
+    ".claude-plugin/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:live": "node --test test/live.test.js",
+    "update-top-packages": "node scripts/update-top-packages.mjs"
+  }
+}

@@ -1,0 +1,18 @@
+# Dogfooding: run this repository's own Action on its pull requests.
+name: slopguard
+
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  slopguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./
+        with:
+          fail-on: deny
+          comment: true

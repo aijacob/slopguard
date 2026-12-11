@@ -1,0 +1,60 @@
+{
+ "info": {
+  "name": "requests",
+  "version": "2.34.2",
+  "summary": "Python HTTP for Humans.",
+  "yanked": false,
+  "yanked_reason": null,
+  "project_urls": {
+   "Documentation": "https://requests.readthedocs.io",
+   "Source": "https://github.com/psf/requests"
+  },
+  "license_expression": null,
+  "requires_python": ">=3.10"
+ },
+ "last_serial": 37059094,
+ "releases": {
+  "0.0.1": [],
+  "0.10.0": [
+   {
+    "filename": "requests-0.10.0.tar.gz",
+    "packagetype": "sdist",
+    "upload_time": "2012-01-22T05:08:17",
+    "upload_time_iso_8601": "2012-01-22T05:08:17.091441Z",
+    "yanked": false,
+    "yanked_reason": null
+   }
+  ],
+  "2.9.2": [
+   {
+    "filename": "requests-2.9.2-py2.py3-none-any.whl",
+    "packagetype": "bdist_wheel",
+    "upload_time": "2016-04-29T21:57:23",
+    "upload_time_iso_8601": "2016-04-29T21:57:23.021820Z",
+    "yanked": false,
+    "yanked_reason": null
+   },
+   {
+    "filename": "requests-2.9.2.tar.gz",
+    "packagetype": "sdist",
+    "upload_time": "2016-04-29T21:57:10",
+    "upload_time_iso_8601": "2016-04-29T21:57:10.487144Z",
+    "yanked": false,
+    "yanked_reason": null
+   }
+  ]
+ },
+ "urls": [
+  {
+   "filename": "requests-2.34.2-py3-none-any.whl",
+   "upload_time_iso_8601": "2026-05-14T19:25:26.443000Z",
+   "yanked": false
+  },
+  {
+   "filename": "requests-2.34.2.tar.gz",
+   "upload_time_iso_8601": "2026-05-14T19:25:27.735762Z",
+   "yanked": false
+  }
+ ],
+ "vulnerabilities": []
+}

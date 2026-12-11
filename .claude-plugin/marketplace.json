@@ -1,0 +1,17 @@
+{
+  "name": "slopguard",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://github.com/aijacob"
+  },
+  "description": "slopguard: check every package before your agent installs or runs it.",
+  "plugins": [
+    {
+      "name": "slopguard",
+      "source": "./",
+      "description": "Blocks hallucinated packages and flags typosquats, brand-new or unpopular packages, install scripts, and deprecated or yanked releases before an agent installs them.",
+      "category": "security",
+      "tags": ["security", "supply-chain", "dependencies", "slopsquatting"]
+    }
+  ]
+}

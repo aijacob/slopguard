@@ -1,0 +1,4 @@
+not found: module github.com/zz9-nope-org/zz9-nope: git ls-remote -q --end-of-options https://github.com/zz9-nope-org/zz9-nope in /tmp/gopath/pkg/mod/cache/vcs/dcd3fc076616a485a801dd9136d86d610ba009a40e25b25c18f66240b3e6b45e: exit status 128:
+	fatal: could not read Username for 'https://github.com': terminal prompts disabled
+Confirm the import path was entered correctly.
+If this is a private repository, see https://go.dev/doc/faq#git_https for additional information.

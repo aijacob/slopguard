@@ -1,0 +1,49 @@
+name: slopguard
+description: Check dependencies added in a pull request for hallucinated, typosquatted, brand-new or risky packages.
+author: Athul Iyju Jacob
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  fail-on:
+    description: 'Fail the job on "deny" findings (default), on "ask" findings too, or "never".'
+    required: false
+    default: deny
+  comment:
+    description: Post one summary comment on the pull request and update it on re-runs.
+    required: false
+    default: 'true'
+  base:
+    description: Git ref or SHA to compare against. Defaults to the pull request base commit.
+    required: false
+    default: ''
+  path:
+    description: Directory to check, relative to the repository root.
+    required: false
+    default: '.'
+  github-token:
+    description: Token used to post the comment. Needs pull-requests write permission.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  decision:
+    description: 'Overall result: allow, ask or deny.'
+    value: ${{ steps.slopguard.outputs.decision }}
+  findings:
+    description: Number of packages with an ask or deny finding.
+    value: ${{ steps.slopguard.outputs.findings }}
+
+runs:
+  using: composite
+  steps:
+    - id: slopguard
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/action/run.mjs"
+      env:
+        SLOPGUARD_FAIL_ON: ${{ inputs.fail-on }}
+        SLOPGUARD_COMMENT: ${{ inputs.comment }}
+        SLOPGUARD_BASE: ${{ inputs.base }}
+        SLOPGUARD_PATH: ${{ inputs.path }}
+        SLOPGUARD_TOKEN: ${{ inputs.github-token }}

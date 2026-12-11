@@ -1,0 +1,1 @@
+{"session_id":"test-session","transcript_path":"/tmp/transcript.jsonl","cwd":"/tmp","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Edit","tool_input":{"file_path":"/tmp/package.json","old_string":"\"lodash\": \"^4.17.21\"","new_string":"\"lodash\": \"^4.17.21\",\n    \"react-codeshift-zz9\": \"^1.0.0\"","replace_all":false},"tool_use_id":"toolu_edit"}

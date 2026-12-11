@@ -1,0 +1,2 @@
+# dev tools
+fastapi-turbo-zz9==0.1.0
