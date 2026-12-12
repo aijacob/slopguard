@@ -1,4 +1,4 @@
-name: slopguard
+name: "slopguard package check"
 description: Check dependencies added in a pull request for hallucinated, typosquatted, brand-new or risky packages.
 author: Athul Iyju Jacob
 branding:
