@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: aijacob/slopguard@v0
+      - uses: aijacob/slopguard@v0.1.0
         with:
           fail-on: deny   # deny (default), ask or never
           comment: true   # one summary comment, updated in place on re-runs
