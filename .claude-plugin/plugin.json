@@ -9,6 +9,6 @@
   },
   "homepage": "https://github.com/aijacob/slopguard",
   "repository": "https://github.com/aijacob/slopguard",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": ["security", "supply-chain", "slopsquatting", "typosquatting", "npm", "pypi", "dependencies"]
 }

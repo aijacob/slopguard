@@ -1,7 +1,7 @@
 ---
 name: slopguard
 description: Verify that a package exists on its registry before suggesting, installing or running it (npm, PyPI, crates.io, RubyGems, Go modules). Use whenever you are about to add a dependency, write an install command, run npx/uvx/pipx/bunx, or edit package.json, requirements.txt, pyproject.toml, Cargo.toml, go.mod or a Gemfile.
-license: MIT
+license: Apache-2.0
 ---
 
 # slopguard: check packages before you install them
