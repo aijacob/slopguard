@@ -24,7 +24,7 @@
     "type": "git",
     "url": "git+https://github.com/aijacob/slopguard.git"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Athul Iyju Jacob",
   "type": "module",
   "bin": {
@@ -44,6 +44,7 @@
     ".claude-plugin/",
     "README.md",
     "LICENSE",
+    "NOTICE",
     "CHANGELOG.md"
   ],
   "engines": {

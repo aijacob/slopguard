@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/aijacob/slopguard/actions/workflows/ci.yml"><img src="https://github.com/aijacob/slopguard/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-172033.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-172033.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/runtime%20dependencies-0-1E9E6E.svg" alt="Runtime dependencies: 0">
   <img src="https://img.shields.io/badge/node-%3E%3D20-172033.svg" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-FFB21E.svg" alt="Claude Code plugin">
@@ -241,4 +241,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Every API
 
 ## License
 
-[MIT](LICENSE). Made by [Athul Iyju Jacob](https://github.com/aijacob).
+[Apache 2.0](LICENSE). Made by [Athul Iyju Jacob](https://github.com/aijacob).
+
+**Using slopguard in your own project?** If you share it or something built on it, keep the [NOTICE](https://github.com/aijacob/slopguard/blob/main/NOTICE) file with it, as the license asks. A visible credit is optional and always welcome:
+
+```md
+[![Made with slopguard](https://img.shields.io/badge/made_with-slopguard-172033)](https://github.com/aijacob/slopguard)
+```

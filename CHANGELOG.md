@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The license is now Apache 2.0 instead of MIT, with a NOTICE file that credits Athul Iyju Jacob. Versions already released stay under MIT.
 - **Known malware is denied.** The exact version you name, or the newest when you name none, is checked against the OpenSSF malicious packages list through OSV. One request covers every package. `chalk@5.6.1`, the hijacked release of September 2025, is refused; `chalk@5.6.2` is not. Turn it off with `malwareCheck: false`.
 - **Fresh releases ask.** A version published less than a day ago needs a yes, since most hijacked releases are caught within hours. `minReleaseAgeDays` changes the wait, `0` turns it off, and pinning an older version skips it.
 - Install scripts that download, decode or evaluate code get a louder message, and the loader files of the Shai-Hulud npm worm are denied.
